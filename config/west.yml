@@ -17,10 +17,10 @@ manifest:
     # with future upstream additions.
     - name: zmk-studio-messages
       remote: codekeeb
-      revision: oled-image
+      revision: diag-rpc
     # Fork with runtime animation selection (behavior &oledanim) + graphic battery
     - name: zmk-nice-oled
       remote: codekeeb
-      revision: oled-image
+      revision: selectable
   self:
     path: config
