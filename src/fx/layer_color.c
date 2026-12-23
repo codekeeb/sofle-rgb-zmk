@@ -20,6 +20,7 @@
 
 #include <zmk/behavior.h>
 #include <zmk/ble.h>
+#include <zmk/codekeeb_key_colors.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/layer_state_changed.h>
@@ -30,6 +31,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 /* 0 = no tint (base layer); indices into the color table. */
 static uint8_t layer_tint = 0;
+/* The active layer (id), for the colours chosen by the customer. */
+static uint8_t active_layer = 0;
 
 /* Per-layer warning colors: [1] = LOWER (pink), [2] = RAISE (purple). */
 static const struct zmk_color_hsl layer_tint_colors[] = {
@@ -64,6 +67,10 @@ static struct zmk_color_rgb tint_to_rgb(struct zmk_color_hsl hsl) {
 }
 
 void zmk_rgb_fx_layer_color_apply(struct rgb_fx_pixel *pixels, size_t num_pixels) {
+    if (codekeeb_key_colors_apply(active_layer, pixels, num_pixels)) {
+        return;
+    }
+
     if (layer_tint == 0 || layer_tint >= ARRAY_SIZE(layer_tint_colors)) {
         return;
     }
@@ -118,12 +125,13 @@ void zmk_rgb_fx_layer_color_apply(struct rgb_fx_pixel *pixels, size_t num_pixels
 #endif
 }
 
-static void layer_tint_set(uint8_t tint) {
-    if (tint == layer_tint) {
+static void layer_tint_set(uint8_t tint, uint8_t layer) {
+    if (tint == layer_tint && layer == active_layer) {
         return;
     }
 
     layer_tint = tint;
+    active_layer = layer;
     zmk_rgb_fx_request_frames(1);
 }
 
@@ -135,7 +143,7 @@ static void layer_tint_set(uint8_t tint) {
 
 static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
                                      struct zmk_behavior_binding_event event) {
-    layer_tint_set(binding->param1);
+    layer_tint_set(binding->param1, binding->param2);
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
@@ -176,12 +184,15 @@ static int layer_color_listener(const zmk_event_t *eh) {
     uint8_t highest = zmk_keymap_highest_layer_active();
     uint8_t tint = (highest == 1 || highest == 2) ? highest : 0;
 
-    layer_tint_set(tint);
+    uint8_t layer = zmk_keymap_layer_index_to_id(highest);
+
+    layer_tint_set(tint, layer);
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     struct zmk_behavior_binding binding = {
         .behavior_dev = "rgblay",
         .param1 = tint,
+        .param2 = layer,
     };
     struct zmk_behavior_binding_event event = {
         .position = 0,

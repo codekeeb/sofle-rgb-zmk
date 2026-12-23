@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+
+description: Internal split relay carrying the colour of each key (not for keymaps)
+
+compatible: "zmk,behavior-rgb-fx-keys"
+
+include: two_param.yaml

@@ -443,6 +443,15 @@ int zmk_rgb_fx_control_get_state(const struct device *dev, struct zmk_rgb_fx_sta
     return 0;
 }
 
+float zmk_rgb_fx_control_scale(const struct device *dev) {
+    const struct fx_control_group_config *config = dev->config;
+    const struct fx_control_group_data *data = dev->data;
+
+    return data->active
+               ? fx_control_group_brightness_scale(data->brightness, config->brightness_steps)
+               : 0.0f;
+}
+
 static void fx_control_group_render_frame(const struct device *dev, struct rgb_fx_pixel *pixels,
                                           size_t num_pixels) {
     const struct fx_control_group_config *config = dev->config;

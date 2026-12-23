@@ -17,10 +17,10 @@ manifest:
     # with future upstream additions.
     - name: zmk-studio-messages
       remote: codekeeb
-      revision: diag-rpc
+      revision: key-colors
     # Fork with runtime animation selection (behavior &oledanim) + graphic battery
     - name: zmk-nice-oled
       remote: codekeeb
-      revision: selectable
+      revision: vbus-bolt
   self:
     path: config

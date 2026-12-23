@@ -30,6 +30,7 @@ LOG_MODULE_DECLARE(zmk_studio, CONFIG_ZMK_STUDIO_LOG_LEVEL);
 #include <zmk/battery.h>
 #include <zmk/behavior.h>
 #include <zmk/ble.h>
+#include <zmk/codekeeb_battery.h>
 #include <zmk/endpoints.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/position_state_changed.h>
@@ -82,6 +83,8 @@ static zmk_studio_Response get_diag(const zmk_studio_Request *req) {
     diag.uptime_s = (uint32_t)(k_uptime_get() / 1000);
     diag.battery = zmk_battery_state_of_charge();
     diag.reset_reason = reset_reason;
+    diag.battery_mv = codekeeb_battery_mv();
+    diag.charging = codekeeb_battery_charging();
 
     diag.peripheral_connected = codekeeb_peripheral_connected();
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)

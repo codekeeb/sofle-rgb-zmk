@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 if(CONFIG_CODEKEEB_BATTERY_NRF_VDDH_CURVE)
-  zephyr_library()
-  zephyr_library_sources(src/battery_nrf_vddh_curve.c)
+  target_include_directories(app PRIVATE include)
+  target_sources(app PRIVATE src/battery_nrf_vddh_curve.c)
 endif()
 
 if(CONFIG_ZMK_RGB_FX)
@@ -18,7 +18,8 @@ if(CONFIG_ZMK_RGB_FX)
     src/fx/solid.c
     src/fx/matrix.c
     src/fx/heatmap.c
-    src/fx/layer_color.c)
+    src/fx/layer_color.c
+    src/fx/key_colors.c)
 endif()
 
 if(CONFIG_ZMK_BEHAVIOR_DYNAMIC_MACRO)
@@ -78,4 +79,7 @@ endif()
 # The customer's own picture for the right screen (web configurator).
 if(CONFIG_ZMK_STUDIO AND CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SELECTABLE)
   target_sources(app PRIVATE src/studio/oled_subsystem.c)
+  if(CONFIG_ZMK_RGB_FX)
+    target_sources(app PRIVATE src/studio/color_subsystem.c)
+  endif()
 endif()

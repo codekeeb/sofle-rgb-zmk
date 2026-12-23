@@ -109,6 +109,13 @@ void zmk_rgb_fx_rotation_set(uint8_t quarter_turns);
 struct rgb_fx_pixel;
 void zmk_rgb_fx_layer_color_apply(struct rgb_fx_pixel *pixels, size_t num_pixels);
 
+/* CODEKEEB: the battery is measured with the LEDs dark (they pull its
+ * voltage down). Between _begin and _end, a few milliseconds, no frame
+ * reaches the strip; _end shows the latest one. Not from an ISR. */
+bool zmk_rgb_fx_is_lit(void);
+void zmk_rgb_fx_dark_begin(void);
+void zmk_rgb_fx_dark_end(void);
+
 struct zmk_color_rgb __zmk_apply_blending_mode(struct zmk_color_rgb base_value,
                                                struct zmk_color_rgb blend_value, uint8_t mode);
 

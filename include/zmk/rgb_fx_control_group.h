@@ -59,6 +59,9 @@ struct zmk_rgb_fx_state {
 
 int zmk_rgb_fx_control_get_state(const struct device *dev, struct zmk_rgb_fx_state *out);
 
+/* CODEKEEB: how bright the effect is drawn, 0 (off) to 1. */
+float zmk_rgb_fx_control_scale(const struct device *dev);
+
 /**
  * @brief Apply several values at once.
  *

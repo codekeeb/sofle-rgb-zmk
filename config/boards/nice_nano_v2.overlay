@@ -44,3 +44,10 @@
         zmk,underglow = &led_strip;
     };
 };
+
+/* Own battery driver, with a real LiPo discharge curve
+ * (src/battery_nrf_vddh_curve.c). Without this the board uses the
+ * straight line of ZMK, which showed 33 % with some 10 % left. */
+&vbatt {
+    compatible = "codekeeb,battery-nrf-vddh-curve";
+};

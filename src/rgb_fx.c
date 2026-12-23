@@ -135,6 +135,60 @@ uint8_t zmk_rgb_fx_get_pixel_distance(size_t pixel_idx, size_t other_pixel_idx) 
 
 #endif
 
+/* CODEKEEB: who may write to the strip. A frame that finds it taken is not
+ * waited for (that would hold up the keys): it stays in px_buffer and
+ * whoever has the strip sends it at the end. */
+static K_SEM_DEFINE(strip_sem, 1, 1);
+static atomic_t strip_dirty;
+
+static void strip_write(struct led_rgb *buffer) {
+    size_t pixels_updated = 0;
+
+    for (size_t i = 0; i < drivers_size; ++i) {
+        int rc = led_strip_update_rgb(drivers[i], &buffer[pixels_updated], pixels_per_driver[i]);
+
+        if (rc != 0) {
+            LOG_ERR("led_strip_update_rgb failed: %d", rc);
+        }
+
+        pixels_updated += pixels_per_driver[i];
+    }
+}
+
+static void strip_show(void) {
+    atomic_set(&strip_dirty, 1);
+
+    while (atomic_get(&strip_dirty) && k_sem_take(&strip_sem, K_NO_WAIT) == 0) {
+        atomic_clear(&strip_dirty);
+        strip_write(px_buffer);
+        k_sem_give(&strip_sem);
+    }
+}
+
+bool zmk_rgb_fx_is_lit(void) {
+    uint32_t sum = 0;
+
+    for (size_t i = 0; i < pixels_size; ++i) {
+        sum += px_buffer[i].r + px_buffer[i].g + px_buffer[i].b;
+    }
+
+    /* Two channels at full, some 20 mA: less than that does not show. */
+    return sum > 2 * 255;
+}
+
+void zmk_rgb_fx_dark_begin(void) {
+    static struct led_rgb dark[DT_INST_PROP_LEN(0, pixels)];
+
+    k_sem_take(&strip_sem, K_FOREVER);
+    memset(dark, 0, sizeof(dark));
+    strip_write(dark);
+}
+
+void zmk_rgb_fx_dark_end(void) {
+    k_sem_give(&strip_sem);
+    strip_show();
+}
+
 static void zmk_rgb_fx_tick(struct k_work *work) {
     static uint32_t tick_count = 0;
 
@@ -164,17 +218,7 @@ static void zmk_rgb_fx_tick(struct k_work *work) {
     }
 #endif
 
-    size_t pixels_updated = 0;
-
-    for (size_t i = 0; i < drivers_size; ++i) {
-        int rc = led_strip_update_rgb(drivers[i], &px_buffer[pixels_updated], pixels_per_driver[i]);
-
-        if (rc != 0) {
-            LOG_ERR("led_strip_update_rgb fallo: %d", rc);
-        }
-
-        pixels_updated += pixels_per_driver[i];
-    }
+    strip_show();
 
     if (tick_count < 5 || tick_count % 300 == 0) {
         int ext = -1;
@@ -228,12 +272,7 @@ void zmk_rgb_fx_request_frames(uint32_t frames) {
 static void zmk_rgb_fx_blank(void) {
     memset(px_buffer, 0, sizeof(px_buffer));
 
-    size_t pixels_updated = 0;
-
-    for (size_t i = 0; i < drivers_size; ++i) {
-        led_strip_update_rgb(drivers[i], &px_buffer[pixels_updated], pixels_per_driver[i]);
-        pixels_updated += pixels_per_driver[i];
-    }
+    strip_show();
 }
 
 static int zmk_rgb_fx_on_activity_state_changed(const zmk_event_t *event) {

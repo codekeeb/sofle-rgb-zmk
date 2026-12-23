@@ -14,7 +14,14 @@
         /* Internal central->peripheral relay for the per-layer tint. */
         rgblay: rgblay {
             compatible = "zmk,behavior-rgb-fx-layer";
-            #binding-cells = <1>;
+            #binding-cells = <2>;
+        };
+
+        /* Internal central->peripheral relay for the colour of each key
+         * (src/fx/key_colors.c). */
+        rgbkey: rgbkey {
+            compatible = "zmk,behavior-rgb-fx-keys";
+            #binding-cells = <2>;
         };
 
         /* Internal central->peripheral relay pushing the ABSOLUTE RGB

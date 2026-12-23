@@ -50,7 +50,8 @@ static uint32_t step;
 static uint32_t rewinds;
 
 K_THREAD_STACK_DEFINE(oled_q_stack, 1536);
-static struct k_work_q oled_q;
+/* Shared with color_subsystem.c. */
+struct k_work_q codekeeb_relay_q;
 
 static void send_cb(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(send_work, send_cb);
@@ -102,13 +103,13 @@ static void send_cb(struct k_work *work) {
 
         step = step > back ? step - back : 0;
         rewinds++;
-        k_work_schedule_for_queue(&oled_q, &send_work, K_MSEC(PACE_MS * 10));
+        k_work_schedule_for_queue(&codekeeb_relay_q, &send_work, K_MSEC(PACE_MS * 10));
         return;
     }
 
     step++;
     /* The other half needs a moment to check the picture and save it. */
-    k_work_schedule_for_queue(&oled_q, &send_work,
+    k_work_schedule_for_queue(&codekeeb_relay_q, &send_work,
                               K_MSEC(step > data_steps ? PACE_MS * 15 : PACE_MS));
 }
 
@@ -147,7 +148,7 @@ static zmk_studio_Response apply_oled(const zmk_studio_Request *req) {
     step = 0;
     rewinds = 0;
     atomic_set(&status, OLED_SENDING);
-    k_work_schedule_for_queue(&oled_q, &send_work, K_NO_WAIT);
+    k_work_schedule_for_queue(&codekeeb_relay_q, &send_work, K_NO_WAIT);
 
     return OLED_RESPONSE(apply_oled, zmk_keymap_ApplyOledResponse_APPLY_OLED_RESP_OK);
 }
@@ -174,7 +175,7 @@ static zmk_studio_Response get_oled(const zmk_studio_Request *req) {
 
 static int oled_init(void) {
     /* Below the keyboard's own threads: it may block on the link. */
-    k_work_queue_start(&oled_q, oled_q_stack, K_THREAD_STACK_SIZEOF(oled_q_stack),
+    k_work_queue_start(&codekeeb_relay_q, oled_q_stack, K_THREAD_STACK_SIZEOF(oled_q_stack),
                        K_LOWEST_APPLICATION_THREAD_PRIO, NULL);
     return 0;
 }
