@@ -49,6 +49,14 @@
             #binding-cells = <1>;
         };
 
+        // Internal central->peripheral relay: the customer's own picture
+        // for the right screen, sent from the web in small pieces. Not
+        // bound to any key; see src/studio/oled_subsystem.c.
+        oledimg: oledimg {
+            compatible = "zmk,behavior-oled-image";
+            #binding-cells = <2>;
+        };
+
         // Vista de WPM de la pantalla IZQUIERDA (bongo cat, luna,
         // numero, velocimetro, grafico). &wpmview cicla; &wpmset la
         // fija por indice y lo usa el RPC de ZMK Studio.

@@ -41,13 +41,12 @@ LOG_MODULE_DECLARE(zmk_studio, CONFIG_ZMK_STUDIO_LOG_LEVEL);
  * su propia libreria, asi que la cabecera no se encontraba y los dos
  * handlers del OLED se compilaban vacios EN SILENCIO: la web mandaba la
  * peticion, recibia "false" y la animacion no cambiaba nunca.
- * Ahora se decide por Kconfig, que es lo fiable, y las funciones se
- * declaran aqui por si el include path no llega. */
+ * Ahora se decide por Kconfig, que es lo fiable, y si la cabecera no se
+ * encuentra el build falla en vez de quedarse vacio. */
 #if IS_ENABLED(CONFIG_NICE_OLED_ON)
 #define HAS_OLED_ANIM 1
-#define NICE_OLED_ANIM_COUNT 6
-uint8_t nice_oled_anim_get(void);
-int nice_oled_anim_set(uint8_t idx);
+#include <nice_oled/oled_anim.h>
+#include <nice_oled/oled_image.h>
 #endif
 
 /* La vista de WPM solo existe en la mitad que lleva la pantalla con el
@@ -92,7 +91,9 @@ static zmk_studio_Response get_lighting(const zmk_studio_Request *req) {
 #if IS_ENABLED(HAS_OLED_ANIM)
     state.animation_available = true;
     state.animation = nice_oled_anim_get();
-    state.animation_count = NICE_OLED_ANIM_COUNT;
+    /* The customer's own picture, if there is one, goes last. */
+    state.animation_count =
+        NICE_OLED_ANIM_COUNT + (nice_oled_image_info_get().count > 0 ? 1 : 0);
 #endif
 
 #if IS_ENABLED(HAS_WPM_VIEW)
@@ -139,7 +140,7 @@ static zmk_studio_Response set_animation(const zmk_studio_Request *req) {
 #if IS_ENABLED(HAS_OLED_ANIM)
     uint32_t idx = req->subsystem.keymap.request_type.set_animation;
 
-    if (idx >= NICE_OLED_ANIM_COUNT) {
+    if (idx > NICE_OLED_ANIM_CUSTOM) {
         return LIGHTING_RESPONSE(set_animation, false);
     }
 
@@ -150,7 +151,9 @@ static zmk_studio_Response set_animation(const zmk_studio_Request *req) {
      * tecla &oledanim si funciona porque ZMK la reenvia (locality
      * global). Se hace lo mismo a mano, igual que el RGB con "rgbsync":
      * se aplica en local y se invoca el behavior en el periferico. */
-    nice_oled_anim_set((uint8_t)idx);
+    if (nice_oled_anim_set((uint8_t)idx) != 0) {
+        return LIGHTING_RESPONSE(set_animation, false);
+    }
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     struct zmk_behavior_binding binding = {

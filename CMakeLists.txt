@@ -74,3 +74,8 @@ endif()
 if(CONFIG_ZMK_STUDIO)
   target_sources(app PRIVATE src/studio/diag_subsystem.c)
 endif()
+
+# The customer's own picture for the right screen (web configurator).
+if(CONFIG_ZMK_STUDIO AND CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SELECTABLE)
+  target_sources(app PRIVATE src/studio/oled_subsystem.c)
+endif()

@@ -59,7 +59,7 @@ SYS_INIT(diag_read_reset_reason, PRE_KERNEL_1, 0);
 
 /* ---- get_diag ---- */
 
-static bool peripheral_connected(void) {
+bool codekeeb_peripheral_connected(void) {
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     STRUCT_SECTION_FOREACH(zmk_split_transport_central, transport) {
         if (transport->api->get_status == NULL) {
@@ -83,7 +83,7 @@ static zmk_studio_Response get_diag(const zmk_studio_Request *req) {
     diag.battery = zmk_battery_state_of_charge();
     diag.reset_reason = reset_reason;
 
-    diag.peripheral_connected = peripheral_connected();
+    diag.peripheral_connected = codekeeb_peripheral_connected();
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     uint8_t level = 0;
 
@@ -127,7 +127,7 @@ static zmk_studio_Response enter_bootloader(const zmk_studio_Request *req) {
     }
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    if (half == 1 && peripheral_connected()) {
+    if (half == 1 && codekeeb_peripheral_connected()) {
         /* "bootload" is the node name of ZMK's own &bootloader. */
         struct zmk_behavior_binding binding = {.behavior_dev = "bootload"};
         struct zmk_behavior_binding_event event = {
