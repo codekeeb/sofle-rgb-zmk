@@ -17,7 +17,7 @@ manifest:
     # with future upstream additions.
     - name: zmk-studio-messages
       remote: codekeeb
-      revision: sensor-binding-rpc
+      revision: diag-rpc
     # Fork with runtime animation selection (behavior &oledanim) + graphic battery
     - name: zmk-nice-oled
       remote: codekeeb

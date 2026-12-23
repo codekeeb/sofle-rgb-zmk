@@ -69,3 +69,8 @@ endif()
 if(CONFIG_ZMK_DISPLAY)
   target_sources(app PRIVATE src/oled_notify.c)
 endif()
+
+# Diagnostics, bootloader and key tester over RPC (web configurator).
+if(CONFIG_ZMK_STUDIO)
+  target_sources(app PRIVATE src/studio/diag_subsystem.c)
+endif()

@@ -146,3 +146,17 @@ config ZMK_BEHAVIOR_SLEEP_CFG
     bool
     default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_SLEEP_CFG))
     depends on CODEKEEB_SLEEP
+
+# --- Identity reported to the web configurator (get_diag) ---
+
+config CODEKEEB_MODEL
+    string "Keyboard model id"
+    default "unknown"
+    help
+      Picks the firmware the web offers, so it must match the build.
+
+config CODEKEEB_FW_VERSION
+    string "Firmware version"
+    default "dev"
+    help
+      Release tag without the leading "v".
