@@ -92,7 +92,30 @@ static int battery_settings_set(const char *name, size_t len, settings_read_cb r
     return rc < 0 ? rc : 0;
 }
 
-SETTINGS_STATIC_HANDLER_DEFINE(ckbatt, "ckbatt", NULL, battery_settings_set, NULL, NULL);
+static bool settings_ready;
+
+static int battery_settings_commit(void) {
+    settings_ready = true;
+    return 0;
+}
+
+SETTINGS_STATIC_HANDLER_DEFINE(ckbatt, "ckbatt", NULL, battery_settings_set,
+                               battery_settings_commit, NULL);
+
+/* Not from the battery thread: its stack is small for a flash write. */
+static void save_soc_cb(struct k_work *work) {
+    settings_save_one("ckbatt/soc", &saved_soc, sizeof(saved_soc));
+}
+
+static K_WORK_DEFINE(save_soc_work, save_soc_cb);
+
+/* The first reading may come before the saved level is loaded. */
+static void wait_for_settings(void) {
+    for (int i = 0; i < 60 && !settings_ready; i++) {
+        k_sleep(K_MSEC(50));
+    }
+    settings_ready = true;
+}
 #endif
 
 /* Typical discharge curve of a 1S LiPo cell at rest. Between points it
@@ -171,7 +194,7 @@ static void remember(uint8_t soc) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     if (saved_soc == SAVED_NONE || abs((int)saved_soc - (int)soc) >= SAVED_STEP) {
         saved_soc = soc;
-        settings_save_one("ckbatt/soc", &saved_soc, sizeof(saved_soc));
+        k_work_submit(&save_soc_work);
     }
 #endif
 }
@@ -185,6 +208,11 @@ static int vddh_curve_sample_fetch(const struct device *dev, enum sensor_channel
 
     struct vddh_curve_data *drv_data = dev->data;
     struct battery_filter *filter = &drv_data->filter;
+
+#if IS_ENABLED(CONFIG_SETTINGS)
+    wait_for_settings();
+#endif
+
     int64_t now = k_uptime_get();
     bool usb = codekeeb_battery_charging();
     int32_t mv;
