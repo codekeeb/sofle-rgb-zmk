@@ -8,11 +8,12 @@ manifest:
     # Every module is pinned to a commit: the same source always builds the
     # same firmware, and nothing changes until a line here does.
     #
-    # ZMK v0.3 plus one fix from ZMK main (#3185): long messages from the
+    # ZMK v0.3 plus two fixes: LED power and mouse move keys could not be
+    # assigned from Studio, and (from ZMK main, #3185) long messages from the
     # web configurator overran a buffer. Branch v0.3-codekeeb.
     - name: zmk
       remote: codekeeb
-      revision: d40d8856b92054e79a105aa776a78c97955aef04
+      revision: f43800d16129ea10b7a294b154d0b8cc7ffa955a
       import: app/west.yml
     # Override the zmk-studio-messages that ZMK's app/west.yml imports:
     # adds get_sensor_bindings + SetSensorBindingRequest/Response so ZMK
