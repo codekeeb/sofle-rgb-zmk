@@ -5,9 +5,14 @@ manifest:
     - name: codekeeb
       url-base: https://github.com/codekeeb
   projects:
+    # Every module is pinned to a commit: the same source always builds the
+    # same firmware, and nothing changes until a line here does.
+    #
+    # ZMK v0.3 plus one fix from ZMK main (#3185): long messages from the
+    # web configurator overran a buffer. Branch v0.3-codekeeb.
     - name: zmk
-      remote: zmkfirmware
-      revision: v0.3
+      remote: codekeeb
+      revision: d40d8856b92054e79a105aa776a78c97955aef04
       import: app/west.yml
     # Override the zmk-studio-messages that ZMK's app/west.yml imports:
     # adds get_sensor_bindings + SetSensorBindingRequest/Response so ZMK
@@ -17,10 +22,41 @@ manifest:
     # with future upstream additions.
     - name: zmk-studio-messages
       remote: codekeeb
-      revision: diag-rpc
+      revision: 81699fe5fc03379ff3fba4bde1667957f48c71d8
+    # Zephyr as ZMK v0.3 imports it, but at a fixed commit.
+    - name: zephyr
+      remote: zmkfirmware
+      revision: dacab4875df72109b96cc8977547a0dc04875bcd
+      clone-depth: 1
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_silabs
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
     # Fork with runtime animation selection (behavior &oledanim) + graphic battery
     - name: zmk-nice-oled
       remote: codekeeb
-      revision: selectable
+      revision: 02849c6b4bc7a91c5c6e66a0ab5033a4574f2573
+    # What all the wireless CODE/KEEB keyboards share: RGB engine, macros,
+    # battery, sleep, notices, web configurator. Branch `common`.
+    - name: codekeeb-common
+      remote: codekeeb
+      repo-path: zmk-nice-oled
+      revision: 846eb23a495c9e4d29d8e79035019599fbcba81f
   self:
     path: config

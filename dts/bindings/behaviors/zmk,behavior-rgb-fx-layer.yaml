@@ -1,7 +1,0 @@
-# SPDX-License-Identifier: MIT
-
-description: Internal split relay for per-layer RGB tint (not for keymaps)
-
-compatible: "zmk,behavior-rgb-fx-layer"
-
-include: two_param.yaml

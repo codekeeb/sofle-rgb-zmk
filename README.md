@@ -108,7 +108,7 @@ active RGB mode (they don't rotate with the hue offset):
 
 The layer state is relayed to the peripheral half over the split behavior
 channel (`rgblay`), so both halves stay in sync. The key→LED lookup lives
-in `src/fx/layer_color.c` and the `key-pixels` map (used by the ripple and
+in the `layer_pixels` node and the `key-pixels` map (used by the ripple and
 heatmap modes to hit the right LED) in both `config/sofle_*.overlay` files.
 
 ### Global controls
@@ -158,7 +158,7 @@ Module: [codekeeb/zmk-nice-oled] `selectable` branch.
 
 ## 🔋 Battery
 
-- **Real percentage**: custom driver (`src/battery_nrf_vddh_curve.c`) with
+- **Real percentage**: custom driver (`battery_nrf_vddh_curve.c` in the common module) with
   an interpolated LiPo discharge curve (21 points) instead of ZMK's
   4.20→3.45 V straight line. The % depends only on voltage.
 - `CONFIG_BOARD_ENABLE_DCDC_HV=y`: ZMK ≥ v0.3 disabled it by default; on
