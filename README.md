@@ -29,6 +29,17 @@ Same layout as the Choc variant: layers **CODE** (base), **Lower** and
 | **Press left encoder**  | Mute                 | RGB on/off          | —            |
 | **Press right encoder** | Play/pause           | Next OLED animation | RGB on/off   |
 
+### Power off and on
+
+- **Off**: hold **LOWER + Esc** for 2 seconds. The right display says "Off"
+  and both halves shut down. Released earlier, nothing happens.
+- **On**: press the **reset button** of each half once, or plug in USB. No key
+  or encoder wakes it, so it can travel in a bag. (Deep sleep is different:
+  any key wakes that.)
+- The key is called *Power Off* in the web editor. A Lower layer already
+  edited and saved keeps its own keys: add it there, or restore the factory
+  keymap.
+
 ### RGB keys (LOWER, left half)
 
 | Key   | Function         |
