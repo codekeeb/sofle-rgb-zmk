@@ -112,21 +112,30 @@
 
 
     fx_fire: fx_fire {
-        compatible = "zmk,rgb-fx-linear-gradient";
+        compatible = "zmk,rgb-fx-noise";
         display-name = "FIRE";
         pixels = <0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35>;
-        colors = <HSL(0, 100, 45) HSL(25, 100, 50) HSL(45, 100, 55)>;
-        angle = <90>;
-        duration = <4>;
+        colors = <HSL(0, 100, 0) HSL(0, 100, 20) HSL(8, 100, 48)
+                  HSL(20, 100, 50) HSL(36, 100, 55)>;
+        angle = <270>; /* upwards */
+        scale = <28>;
+        drift = <70>;
+        change = <900>;
+        slope = <90>;
+        contrast = <110>;
     };
 
     fx_ocean: fx_ocean {
-        compatible = "zmk,rgb-fx-linear-gradient";
+        compatible = "zmk,rgb-fx-noise";
         display-name = "OCEAN";
         pixels = <0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35>;
-        colors = <HSL(210, 100, 45) HSL(180, 100, 50) HSL(150, 90, 45)>;
+        colors = <HSL(225, 100, 14) HSL(215, 100, 35) HSL(190, 100, 45)
+                  HSL(170, 100, 50) HSL(180, 100, 68)>;
         angle = <0>;
-        duration = <15>;
+        scale = <55>;
+        drift = <18>;
+        change = <3000>;
+        contrast = <150>;
     };
 
     fx_gold: fx_gold {
@@ -162,8 +171,12 @@
         compatible = "zmk,rgb-fx-heatmap";
         display-name = "HEATMAP";
         pixels = <0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35>;
-        color = <HSL(190, 100, 55)>;
-        duration = <1200>;
+        /* Ember, red, orange, yellow, a touch of white and blue: the last
+         * two are the keys hot enough to light the ones next to them. */
+        colors = <HSL(0, 100, 6) HSL(0, 100, 25) HSL(6, 100, 45) HSL(16, 100, 50)
+                  HSL(34, 100, 52) HSL(40, 100, 80) HSL(195, 100, 60) HSL(200, 100, 55)>;
+        heat-per-press = <22>;
+        cooling = <2500>;
     };
 
     /* Static: one fixed color, picked with the global hue (red at 0). */

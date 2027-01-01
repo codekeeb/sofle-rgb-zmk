@@ -52,12 +52,12 @@ manifest:
     # Fork with runtime animation selection (behavior &oledanim) + graphic battery
     - name: zmk-nice-oled
       remote: codekeeb
-      revision: 02849c6b4bc7a91c5c6e66a0ab5033a4574f2573
+      revision: d5233d38b46762783221ea6c71f31baaae60f3a5
     # What all the wireless CODE/KEEB keyboards share: RGB engine, macros,
     # battery, sleep, notices, web configurator. Branch `common`.
     - name: codekeeb-common
       remote: codekeeb
       repo-path: zmk-nice-oled
-      revision: 846eb23a495c9e4d29d8e79035019599fbcba81f
+      revision: cecb2b1c9c5e8b3e2fddfba87dabfa10e3ba3edd
   self:
     path: config
