@@ -99,12 +99,12 @@ both the x coordinates and every key→pixel table (overlays and
 | 2  | Ripple       | Blue waves from each pressed key                             |
 | 3  | Sparkle      | Cyan/magenta sparkles                                        |
 | 4  | Solid        | Uniform color cycling amber↔pink                             |
-| 5  | Fire         | Vertical red-orange-yellow gradient, fast                    |
-| 6  | Ocean        | Blue-cyan-green horizontal, very slow                        |
+| 5  | Fire         | Flames rising from the thumbs                                |
+| 6  | Ocean        | Drifting water, from deep blue to foam                       |
 | 7  | Gold sparkle | Fast golden sparkles                                         |
 | 8  | Pink ripple  | Faster, wider pink waves                                     |
 | 9  | Sunset       | **Static**: orange-coral-pink-purple-blue (S100, tight arc)  |
-| 10 | Heatmap      | Each key lights up when pressed and fades out (~1.2 s)       |
+| 10 | Heatmap      | Keys heat up with use, from ember to blue, and spread        |
 
 ### Layer indicators
 
